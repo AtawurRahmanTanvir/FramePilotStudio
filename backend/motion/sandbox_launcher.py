@@ -269,7 +269,9 @@ def evaluate_isolation(runtime_root: Optional[Path] = None) -> Dict[str, Any]:
         job = WindowsJobObject(memory_limit_mb=256, max_processes=4, cpu_rate_percent=80)
         if job.create():
             report["job_objects_available"] = True
-            report["process_tree_containment"] = True
+            # Creating a Job Object only proves API availability; no renderer worker
+            # has been assigned and independently verified by this capability probe.
+            report["process_tree_containment"] = False
             report["memory_capping_supported"] = True
             report["cpu_rate_control_supported"] = True
             report["ui_restrictions_supported"] = True
@@ -298,6 +300,13 @@ def evaluate_isolation(runtime_root: Optional[Path] = None) -> Dict[str, Any]:
         except Exception:
             pass
 
+# A Job Object API capability probe is not proof that the Remotion worker
+    # and all descendants are assigned to the job before untrusted code runs.
+    if not report["process_tree_containment"]:
+        report["reasons_blocked"].append(
+            "Job Object API is available, but the Remotion worker process tree is not wired and independently verified."
+        )
+
     # Evaluate whether full containment is validated
     if report["isolation_status"] != "validated":
         report["reasons_blocked"].append(
@@ -317,6 +326,7 @@ def evaluate_isolation(runtime_root: Optional[Path] = None) -> Dict[str, Any]:
 
     report["render_allowed"] = (
         report["job_objects_available"]
+        and report["process_tree_containment"]
         and report["isolation_status"] == "validated"
         and report["filesystem_scope"] == "project-only"
         and report["network_access"] is False

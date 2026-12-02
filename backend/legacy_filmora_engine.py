@@ -116,7 +116,12 @@ def read_marker_csv(path: Path) -> list[dict[str, Any]]:
                 raise RuntimeError(f"CSV line {line_no}-এ index/image/time ভুল: {exc}") from exc
             if idx <= 0 or image_no <= 0 or not math.isfinite(seconds) or seconds < 0:
                 raise RuntimeError(f"CSV line {line_no}-এ invalid index, image number বা time।")
-            rows.append({"index": idx, "image_no": image_no, "seconds": seconds})
+            hold_raw = row.get("Image_Hold_End_Seconds") or row.get("Voiceover_End_Seconds") or ""
+            try:
+                hold_end = float(hold_raw) if str(hold_raw).strip() else None
+            except ValueError:
+                hold_end = None
+            rows.append({"index": idx, "image_no": image_no, "seconds": seconds, "hold_end": hold_end})
     if not rows:
         raise RuntimeError("CSV-তে কোনো marker row নেই।")
     rows.sort(key=lambda x: x["index"])
@@ -345,7 +350,12 @@ def analyze_wfp(project_path: Path, csv_path: Path | None = None, image_folder: 
             if any(starts[i] >= starts[i + 1] for i in range(len(starts) - 1)):
                 raise RuntimeError("এক বা একাধিক CSV marker একই frame-এ quantize হয়েছে বা ক্রম ভুল।")
             if starts[-1] >= audio_end:
-                raise RuntimeError("শেষ CSV marker audio/project end-এর পরে বা একই সময়ে; final image hold করা যাবে না।")
+                csv_hold = rows[-1].get("hold_end")
+                csv_end_ticks = round(float(csv_hold) * fps_num / fps_den) * frame_ticks if (csv_hold and float(csv_hold) > rows[-1]["seconds"]) else 0
+                fallback_ticks = max(frame_ticks, round(5.0 * fps_num / fps_den) * frame_ticks)
+                audio_end = max(csv_end_ticks, starts[-1] + fallback_ticks)
+                analysis.audio_end = audio_end
+                analysis.warnings.append(f"Final CSV marker exceeded source timeline duration; extended timeline end to {audio_end / TICKS_PER_SECOND:.3f}s.")
             analysis.planned_starts = starts
             analysis.align_source = "CSV timestamp"
             if len(markers) == image_count:
@@ -360,7 +370,12 @@ def analyze_wfp(project_path: Path, csv_path: Path | None = None, image_folder: 
             if any(starts[i] >= starts[i + 1] for i in range(len(starts) - 1)):
                 raise RuntimeError("Native marker position ক্রমানুসারে নেই।")
             if starts[-1] >= audio_end:
-                raise RuntimeError("শেষ native marker audio/project end-এর পরে।")
+                csv_hold = rows[-1].get("hold_end")
+                csv_end_ticks = round(float(csv_hold) * fps_num / fps_den) * frame_ticks if (csv_hold and float(csv_hold) > rows[-1]["seconds"]) else 0
+                fallback_ticks = max(frame_ticks, round(5.0 * fps_num / fps_den) * frame_ticks)
+                audio_end = max(csv_end_ticks, starts[-1] + fallback_ticks)
+                analysis.audio_end = audio_end
+                analysis.warnings.append(f"Final CSV marker exceeded source timeline duration; extended timeline end to {audio_end / TICKS_PER_SECOND:.3f}s.")
             analysis.planned_starts = starts
             analysis.align_source = "Native WFP markers"
         else:
@@ -687,6 +702,7 @@ def apply_and_export(analysis: ProjectAnalysis, output_path: Path, presets: list
         if len(analysis.markers) == len(analysis.image_clips):
             for marker, start in zip(analysis.markers, starts):
                 marker["position"] = int(start)
+        target_track["clipList"].sort(key=lambda c: int(c.get("tlBegin", 0)) if isinstance(c, dict) else 0)
         analysis.project_info["project_timeline_duration"] = int(analysis.audio_end)
 
     # Build a media dimension lookup from original media metadata; fallback to project ratio.

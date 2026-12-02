@@ -32,7 +32,11 @@ class TestWorkerIsolation(unittest.TestCase):
 
         if sys.platform == "win32":
             self.assertTrue(data["job_objects_available"], "Job objects must be available on Windows")
-            self.assertTrue(data["process_tree_containment"], "Process tree containment must be supported")
+            # Do not promote Job Object availability to a validated renderer boundary.
+            self.assertFalse(
+                data["process_tree_containment"],
+                "Renderer process-tree containment must remain unvalidated until the production launch path is proven."
+            )
 
         # Because full OS filesystem & network isolation is not validated, render must be blocked
         self.assertFalse(data["render_allowed"], "Render must be blocked when isolation is not validated")

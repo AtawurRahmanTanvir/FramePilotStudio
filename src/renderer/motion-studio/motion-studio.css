@@ -1247,3 +1247,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* FramePilot repair pack: responsive runtime manager rows and controls. */
+@media (max-width: 760px) {
+  .motion-rm-row-large {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 14px;
+  }
+  .motion-rm-row-large > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 480px) {
+  .motion-rm-row-large {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-rm-row-large > .motion-rm-status-badge {
+    justify-self: start;
+  }
+}

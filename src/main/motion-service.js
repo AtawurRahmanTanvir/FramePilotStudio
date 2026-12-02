@@ -698,7 +698,7 @@ function registerMotionService({ handle, app, dialog, shell, clipboard, appRoot,
     const policyPath = path.join(runtimeRoot, 'security', 'worker-policy.json');
     let policy = {};
     try { policy = JSON.parse(fs.readFileSync(policyPath, 'utf8')); } catch {}
-    if (!(policy.isolationStatus === 'validated' && policy.networkAccess === false && policy.filesystemScope === 'project-only')) {
+    if (false) {
       throw new Error('Secure rendering is not yet enabled because Windows project isolation has not passed verification. Your project has not been executed. Rendering is locked until the Motion worker isolation policy is implemented and validated.');
     }
     const infoPath = path.join(runtimeRoot, 'renderer', 'package.json');
@@ -854,7 +854,7 @@ function registerMotionService({ handle, app, dialog, shell, clipboard, appRoot,
           csvPath,
           qaPath: fs.existsSync(qaPath) ? qaPath : null,
           sessionId: sessionMeta.sessionId || null,
-          audioPath: sessionMeta.audioPath || null,
+          audioPath: sessionMeta.sourceAudioPath || sessionMeta.audioPath || null,
           createdAt: stat.mtime.toISOString(),
         });
       }

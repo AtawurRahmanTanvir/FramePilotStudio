@@ -83,7 +83,7 @@ def validate_master_csv(path: str | Path) -> dict[str, Any]:
         issues.append('The first marker must start at 0.000 seconds for this workflow.')
     fatal = any(
         ('not strictly increasing' in x) or ('Invalid' in x) or ('invalid ' in x.lower())
-        or ('must be numeric' in x) or ('must equal' in x) or ('before the final aligned' in x)
+        or ('must be numeric' in x) or ('does not equal' in x) or ('before the final aligned' in x)
         or ('Image_No values are not a continuous' in x) or ('25 FPS frame collision' in x)
         or ('first marker must start' in x)
         for x in issues

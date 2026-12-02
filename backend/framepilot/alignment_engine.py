@@ -14,7 +14,7 @@ OUTPUT_COLUMNS = [
     "Average_ASR_Confidence", "Original_Estimated_Start_Seconds", "Original_Estimated_End_Seconds",
     "Speech_Start_Drift_vs_Estimate_Seconds", "Alignment_Status", "Alignment_Notes"
 ]
-TOKEN_RE = re.compile(r"[\w]+(?:['’][\w]+)?", re.UNICODE)
+TOKEN_RE = re.compile(r"[\w\u0300-\u036f\u0981-\u0983\u09bc-\u09cd\u09d7]+(?:['\u2018\u2019][\w\u0300-\u036f\u0981-\u0983\u09bc-\u09cd\u09d7]+)?", re.UNICODE)
 NUMBER_WORDS = {
     'first':'1st','second':'2nd','third':'3rd','fourth':'4th','fifth':'5th','sixth':'6th','seventh':'7th','eighth':'8th','ninth':'9th','tenth':'10th','eleventh':'11th','twelfth':'12th','thirteenth':'13th','fourteenth':'14th','fifteenth':'15th','sixteenth':'16th','seventeenth':'17th','eighteenth':'18th','nineteenth':'19th','twentieth':'20th','thirtieth':'30th','fortieth':'40th','fiftieth':'50th','sixtieth':'60th','seventieth':'70th','eightieth':'80th','ninetieth':'90th',
     'zero':'0','one':'1','two':'2','three':'3','four':'4','five':'5','six':'6','seven':'7','eight':'8','nine':'9','ten':'10',

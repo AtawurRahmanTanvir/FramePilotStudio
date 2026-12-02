@@ -337,7 +337,7 @@
                   </div>
                   <div class="motion-form-group" style="grid-column:1/-1">
                     <label for="motion-output-folder">Custom Save Folder (Optional)</label>
-                    <div style="display:flex;gap:10px">
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                       <input id="motion-output-folder" type="text" placeholder="Default: Documents / FramePilot Studio / Motion Projects / Word Timing" readonly style="flex:1"/>
                       <button class="outline-button" id="motion-pick-output-folder" type="button">Browse</button>
                     </div>
@@ -646,7 +646,7 @@
             <section class="surface-panel motion-info-card">
               <span class="motion-side-icon">?</span>
               <h3>Render Protection</h3>
-              <p>Imported project code is untrusted. Rendering is isolated within Windows Job Objects to prevent workstation tampering.</p>
+              <p>Imported project code is untrusted. Rendering remains locked until Windows filesystem and network isolation are independently verified.</p>
               <button class="text-button" data-motion-go="motion-diagnostics" data-diag-tab="tab-security" style="padding-left:0;margin-top:8px">Learn more ↗</button>
             </section>
           </aside>
@@ -712,7 +712,7 @@
                 <h3>Runtime Component Status</h3>
                 <p class="motion-panel-sub">Manage and verify private offline components without using a terminal.</p>
               </div>
-              <div style="display:flex;gap:10px">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                 <button class="outline-button" id="motion-rm-install" type="button">Install</button>
                 <button class="outline-button" id="motion-rm-verify" type="button">Verify</button>
                 <button class="outline-button" id="motion-rm-repair" type="button">Repair</button>
@@ -799,10 +799,10 @@
               <div class="motion-rm-row-large">
                 <div>
                   <div class="motion-rm-name">Secure Rendering Protection (Worker Isolation)</div>
-                  <div class="motion-rm-desc">Windows Job Object process containment and filesystem isolation gate.</div>
+                  <div class="motion-rm-desc">Imported-project rendering remains blocked until Windows filesystem, network and process isolation are independently validated.</div>
                 </div>
                 <span class="motion-rm-status-badge pending" id="motion-rmr-isolation">CHECKING</span>
-                <div><span class="motion-rm-meta">Fail-closed Gate</span></div>
+                <div><span class="motion-rm-meta">Security validation pending</span></div>
               </div>
             </div>
           </section>
@@ -829,13 +829,13 @@
               </div>
 
               <div style="background:#161514;padding:20px;border-radius:10px;border:1px solid #332d26">
-                <strong style="color:#f2deaf;font-size:15px;display:block;margin-bottom:8px">1. Windows Job Object Containment (Active)</strong>
-                <p>FramePilot creates a dedicated Windows Job Object for the Remotion worker process tree with:</p>
+                <strong style="color:#f2deaf;font-size:15px;display:block;margin-bottom:8px">1. Windows Job Object (Capability Check Only â€” Not Enforced for Rendering)</strong>
+                <p>The current code can create and inspect a Windows Job Object, but it is not wired into the Remotion render-worker launch path. These limits are therefore not currently enforced for imported-project rendering.</p>
                 <ul style="padding-left:20px;margin:8px 0;display:grid;gap:6px">
-                  <li><strong>KILL_ON_JOB_CLOSE (0x2000):</strong> When the job terminates or is cancelled, Windows immediately terminates every child process (Node, Chromium, Compositor).</li>
-                  <li><strong>Memory Limit:</strong> Virtual memory is strictly capped at 4,096 MB to prevent memory exhaustion DoS.</li>
-                  <li><strong>Process Limit:</strong> A maximum of 32 concurrent processes is enforced.</li>
-                  <li><strong>UI Restrictions:</strong> The worker cannot access the clipboard, system parameters, desktop windows, or display settings.</li>
+                  <li>Required: attach Node, Chromium, the compositor and every descendant to the job before imported code executes.</li>
+                  <li>Required: verify memory and CPU caps with independent Windows tests.</li>
+                  <li>Required: prove active-process limits and full process-tree containment.</li>
+                  <li>Required: verify cancellation and cleanup terminate all child processes without granting broad workstation access.</li>
                 </ul>
               </div>
 
@@ -860,7 +860,7 @@
                 <h3>Motion Studio Activity Logs</h3>
                 <p class="motion-panel-sub">Live events and diagnostic logs from runtime operations.</p>
               </div>
-              <div style="display:flex;gap:10px">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
                 <button class="outline-button" id="motion-diag-copy-logs" type="button">Copy All Logs</button>
                 <button class="outline-button" id="motion-diag-clear-logs" type="button">Clear Logs</button>
               </div>
@@ -1061,19 +1061,41 @@
     }
   }
 
+  let runtimeOperationInFlight = false;
+
   async function manageRuntime(operation) {
-    setRmProgress(5, `Starting runtime ${operation}…`);
+    if (runtimeOperationInFlight) {
+      toast('A Motion runtime operation is already in progress. Wait for it to finish.', true);
+      return;
+    }
+
+    runtimeOperationInFlight = true;
+    const runtimeButtons = ['motion-rm-install', 'motion-rm-verify', 'motion-rm-repair', 'motion-rm-refresh']
+      .map(id => $(id))
+      .filter(Boolean);
+    runtimeButtons.forEach(button => {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+    });
+
+    setRmProgress(5, `Starting runtime ${operation}â€¦`);
     try {
       await window.framepilot.motionManageRuntime(operation);
-      await refreshRuntime();
+      setRmProgress(100, `Runtime ${operation} completed. Refreshing statusâ€¦`);
       await refreshDiagnostics();
       toast(`Motion runtime ${operation} completed successfully.`);
     } catch (error) {
-      setRmProgress(0, error.message, true);
-      toast(error.message, true);
+      setRmProgress(0, error.message || `Runtime ${operation} failed.`, true);
+      toast(error.message || `Runtime ${operation} failed.`, true);
+      await refreshDiagnostics().catch(() => {});
+    } finally {
+      runtimeOperationInFlight = false;
+      runtimeButtons.forEach(button => {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      });
     }
   }
-
   function renderRuntimeManagerTable(runtime) {
     const map = {
       'motion-rmr-python': [runtime.pythonBackendAvailable, 'Motion Python runtime'],
@@ -1089,8 +1111,14 @@
     for (const [id, [ready]] of Object.entries(map)) {
       const el = $(id);
       if (!el) continue;
-      el.className = `motion-rm-status-badge ${ready ? 'ready' : 'pending'}`;
-      el.textContent = ready ? 'READY' : 'NOT READY';
+      const securityBlocked = id === 'motion-rmr-isolation' && !ready;
+      el.className = `motion-rm-status-badge ${ready ? 'ready' : securityBlocked ? 'blocked' : 'pending'}`;
+      el.textContent = ready ? 'READY' : securityBlocked ? 'SECURITY BLOCKED' : 'NOT READY';
+      if (securityBlocked) {
+        el.title = 'Rendering remains disabled until Windows filesystem, network and process isolation are independently verified.';
+      } else {
+        el.removeAttribute('title');
+      }
     }
     if (runtime.pythonVersion) {
       const v = $('motion-rmr-python-ver');

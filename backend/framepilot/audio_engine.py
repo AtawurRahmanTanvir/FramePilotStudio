@@ -50,7 +50,7 @@ def generate_final_master_csv(audio_path: str, mapping_path: str, output_path: s
         if reserved.exists():
             raise FileExistsError(f'Refusing to overwrite an existing output file: {reserved}')
     mapping = load_mapping(mapping_file)
-    runtime_root = Path(os.environ.get('FRAMEPILOT_RUNTIME_ROOT') or Path(__file__).resolve().parents[2]/'runtime').resolve()
+    import sys; _default_rt = Path(sys.executable).resolve().parents[2] if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[2]/'runtime'; runtime_root = Path(os.environ.get('FRAMEPILOT_RUNTIME_ROOT') or _default_rt).resolve()
     models = Path(model_dir).expanduser().resolve() if model_dir else runtime_root/'models'
     if not models.is_dir():
         raise FileNotFoundError(f'Offline model directory not found: {models}. Install the selected WhisperX ASR and language alignment models in the app model pack.')

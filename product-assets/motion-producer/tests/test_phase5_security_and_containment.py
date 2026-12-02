@@ -121,33 +121,59 @@ class TestPhase5JobObjectLimits(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "win32", "Requires Windows OS")
     def test_job_active_process_limit_enforced(self):
-        """Spawning more processes than ActiveProcessLimit must be refused by the OS."""
+        """The OS must reject a third process when the Job Object limit is two."""
         job = sl.WindowsJobObject(max_processes=2)
         self.assertTrue(job.create())
 
-        spawn_script = (
-            "import subprocess, sys\n"
-            "p2 = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(10)'])\n"
-            "try:\n"
-            "    p3 = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(10)'])\n"
-            "    print('P3_SPAWNED_UNEXPECTEDLY')\n"
-            "    p3.terminate()\n"
-            "except Exception as e:\n"
-            "    print(f'P3_SPAWN_FAILED: {e}')\n"
-            "p2.terminate()\n"
-        )
-        proc = subprocess.Popen(
-            [sys.executable, "-c", spawn_script],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        self.assertTrue(job.assign_process(int(proc._handle)))
-        stdout, stderr = proc.communicate(timeout=10)
-        job.close()
-
-        output = stdout.decode().strip()
-        self.assertIn("P3_SPAWN_FAILED", output, f"Process cap was not enforced: {output}")
-
+        with tempfile.TemporaryDirectory() as temp_dir:
+            start_file = Path(temp_dir) / "start-child-spawn.txt"
+            base_py = getattr(sys, "_base_executable", sys.executable)
+            parent_script = (
+                "import os, subprocess, sys, time\nbase_py = getattr(sys, '_base_executable', sys.executable)\n"
+                f"start_file = {str(start_file)!r}\n"
+                "while not os.path.exists(start_file): time.sleep(0.01)\n"
+                "p2 = subprocess.Popen([base_py, '-c', 'import time; time.sleep(30)'])\n"
+                "try:\n"
+                "    p3 = subprocess.Popen([base_py, '-c', 'import time; time.sleep(30)'])\n"
+                "    print('P3_SPAWNED_UNEXPECTEDLY', flush=True)\n"
+                "    p3.terminate()\n"
+                "except OSError as exc:\n"
+                "    if getattr(exc, 'winerror', None) == 1816:\n"
+                "        print(f'P3_SPAWN_FAILED: WinError 1816: {exc}', flush=True)\n"
+                "    else:\n"
+                "        print(f'P3_SPAWN_ERROR_UNEXPECTED: {exc!r}', flush=True)\n"
+                "finally:\n"
+                "    p2.terminate()\n"
+                "    p2.wait(timeout=5)\n"
+            )
+            proc = subprocess.Popen(
+                [base_py, "-c", parent_script],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                self.assertTrue(
+                    job.assign_process(int(proc._handle)),
+                    "Failed to assign process to Job Object before child creation.",
+                )
+                start_file.write_text("go", encoding="utf-8")
+                stdout, stderr = proc.communicate(timeout=15)
+                self.assertEqual(
+                    proc.returncode, 0,
+                    f"Helper process failed. exit={proc.returncode}; stdout={stdout!r}; stderr={stderr!r}",
+                )
+                self.assertIn(
+                    "P3_SPAWN_FAILED: WinError 1816",
+                    stdout,
+                    f"Active process quota was not confirmed. stdout={stdout!r}; stderr={stderr!r}",
+                )
+                self.assertNotIn("P3_SPAWNED_UNEXPECTEDLY", stdout)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=5)
+                job.close()
     @unittest.skipUnless(sys.platform == "win32", "Requires Windows OS")
     def test_job_cpu_rate_control(self):
         """CPU rate control must be set to an 80% hard cap."""
@@ -337,7 +363,9 @@ class TestPhase5SecurityGateFailClosed(unittest.TestCase):
         data = json.loads(proc.stdout)
         self.assertFalse(data["render_allowed"])
         self.assertTrue(data["job_objects_available"])
-        self.assertTrue(data["process_tree_containment"])
+        # Conservative runtime probe: Job Object creation alone does not validate
+        # that the production Remotion worker tree is assigned before code executes.
+        self.assertFalse(data["process_tree_containment"])
         self.assertTrue(data["memory_capping_supported"])
         self.assertTrue(data["cpu_rate_control_supported"])
         self.assertTrue(data["ui_restrictions_supported"])
