@@ -65,4 +65,8 @@ The Windows release target is APPX x64. Store identity and publisher configurati
 
 ## License
 
-See THIRD_PARTY_NOTICES.md and the individual third-party license files before redistribution.
+See docs/legal/THIRD_PARTY_NOTICES.md and the individual third-party license files before redistribution.
+
+## Documentation index
+
+Project reports, diagnostics, legal notices and prompts are organized in [docs/INDEX.md](docs/INDEX.md).

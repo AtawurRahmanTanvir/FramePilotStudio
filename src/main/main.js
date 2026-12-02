@@ -10,9 +10,11 @@ const { pathToFileURL } = require('node:url');
 const preferences = require('./preferences');
 const updateService = require('./update-service');
 const { registerMotionService } = require('./motion-service');
+const { registerPaperAnimationService } = require('./paper-animation-service');
 
 let mainWindow;
 let activeChild = null;
+let paperAnimationService = null;
 let stagedUpdate = null;
 const isDev = !app.isPackaged;
 const appRoot = isDev ? path.resolve(__dirname, '../..') : process.resourcesPath;
@@ -207,8 +209,15 @@ app.whenReady().then(() => {
       const requested = new URL(request.url);
       const isApplicationAsset = requested.hostname === 'app';
       const isMotionOutput = requested.hostname === 'motion-output';
-      if (!isApplicationAsset && !isMotionOutput) return new Response('Not found', { status: 404 });
+      const isPaperOutput = requested.hostname === 'paper-output';
+      if (!isApplicationAsset && !isMotionOutput && !isPaperOutput) return new Response('Not found', { status: 404 });
       const relative = decodeURIComponent(requested.pathname).replace(/^\/+/, '');
+      if (isPaperOutput) {
+        const paperFile = paperAnimationService?.resolvePreviewPath(relative);
+        if (!paperFile) return new Response('Forbidden', { status: 403 });
+        if (!fs.existsSync(paperFile) || !fs.statSync(paperFile).isFile()) return new Response('Not found', { status: 404 });
+        return net.fetch(pathToFileURL(paperFile).toString());
+      }
       const contentRoot = isApplicationAsset
         ? rendererRoot
         : path.join(app.getPath('documents'), 'FramePilot Studio', 'Motion Projects');
@@ -219,6 +228,7 @@ app.whenReady().then(() => {
     } catch { return new Response('Bad request', { status: 400 }); }
   });
 
+  paperAnimationService = registerPaperAnimationService({ handle, app, appRoot, dialog, shell, getWindow: () => mainWindow, send });
   handle('dialog:open', async (_event, options = {}) => dialog.showOpenDialog(mainWindow, options));
   handle('dialog:save', async (_event, options = {}) => dialog.showSaveDialog(mainWindow, options));
   handle('dialog:choose-folder', async (_event, title) => dialog.showOpenDialog(mainWindow, { title: title || 'Choose folder', properties: ['openDirectory', 'createDirectory'] }));
@@ -241,7 +251,7 @@ app.whenReady().then(() => {
     return true;
   });
   handle('app:copy-master-prompt-and-open-chatgpt', async () => {
-    const promptPath = path.join(appRoot, 'Master_promt.txt');
+    const promptPath = path.join(appRoot, 'docs', 'prompts', 'Master_promt.txt');
     if (!fs.existsSync(promptPath) || !fs.statSync(promptPath).isFile()) {
       throw new Error(`The bundled Master Prompt is missing: ${promptPath}`);
     }
@@ -326,4 +336,4 @@ app.whenReady().then(() => {
   setTimeout(checkUpdatesInBackground, 1800);
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (activeChild) terminateProcessTree(activeChild); });
+app.on('before-quit', () => { paperAnimationService?.terminate(); if (activeChild) terminateProcessTree(activeChild); });

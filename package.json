@@ -83,10 +83,13 @@
         "from": "vendor/whisperx-source/LICENSE",
         "to": "licenses/whisperx-LICENSE"
       },
-      "THIRD_PARTY_NOTICES.md",
       {
-        "from": "Master_promt.txt",
-        "to": "Master_promt.txt"
+        "from": "docs/legal/THIRD_PARTY_NOTICES.md",
+        "to": "docs/legal/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "docs/prompts/Master_promt.txt",
+        "to": "docs/prompts/Master_promt.txt"
       },
       {
         "from": "backend/motion",
@@ -110,8 +113,7 @@
         "filter": [
           "**/*"
         ]
-      }
-      ,
+      },
       {
         "from": "tools/INSTALL_MOTION_RUNTIME.ps1",
         "to": "runtime/motion/INSTALL_MOTION_RUNTIME.ps1"
@@ -122,6 +124,15 @@
         "filter": [
           "**/*",
           "!tests/**/__pycache__/**",
+          "!**/__pycache__/**",
+          "!**/*.pyc"
+        ]
+      },
+      {
+        "from": "PaperAnimation/skills/paper-animation",
+        "to": "PaperAnimation/skills/paper-animation",
+        "filter": [
+          "**/*",
           "!**/__pycache__/**",
           "!**/*.pyc"
         ]

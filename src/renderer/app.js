@@ -8,7 +8,7 @@ const state = {
   settings: null, log: [], job: null, jobKind: null, jobStartedAt: 0, jobClock: null, lastEngineError: null,
   latestRelease: null, stagedUpdate: null, releases: []
 };
-const labels = { dashboard: 'Overview', audio: 'Audio to CSV', 'script-mapping': 'Script-to-Image Mapping', timeline: 'Timeline Engine', activity: 'Activity & QA', settings: 'Settings', help: 'Help & Guide' };
+const labels = { dashboard: 'Overview', audio: 'Audio to CSV', 'script-mapping': 'Script-to-Image Mapping', timeline: 'Timeline Engine', 'paper-highlight': 'Paper Highlight Studio', activity: 'Activity & QA', settings: 'Settings', help: 'Help & Guide' };
 const AUDIO_STAGES = Object.freeze([
   { label: 'Prepare analysis', detail: 'Load the selected audio and mapping inputs', end: 12 },
   { label: 'Load WhisperX model', detail: 'Initialize the selected offline recognition model', end: 25 },

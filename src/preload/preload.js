@@ -75,6 +75,12 @@ contextBridge.exposeInMainWorld('framepilot', {
     ipcRenderer.on('motion:runtime-event', listener);
     return () => ipcRenderer.removeListener('motion:runtime-event', listener);
   },
+  paperAnimationInfo: () => ipcRenderer.invoke('paper-animation:info'),
+  paperAnimationChooseOutput: () => ipcRenderer.invoke('paper-animation:choose-output'),
+  paperAnimationGenerate: input => ipcRenderer.invoke('paper-animation:generate', input),
+  paperAnimationCancel: () => ipcRenderer.invoke('paper-animation:cancel'),
+  paperAnimationOpenFolder: folder => ipcRenderer.invoke('paper-animation:open-folder', folder),
+  onPaperAnimationEvent: callback => { const listener = (_e, data) => callback(data); ipcRenderer.on('paper-animation:event', listener); return () => ipcRenderer.removeListener('paper-animation:event', listener); },
   onJobEvent: callback => { const listener = (_e, data) => callback(data); ipcRenderer.on('job:event', listener); return () => ipcRenderer.removeListener('job:event', listener); },
   onJobLog: callback => { const listener = (_e, data) => callback(data); ipcRenderer.on('job:log', listener); return () => ipcRenderer.removeListener('job:log', listener); },
   onUpdateEvent: callback => {

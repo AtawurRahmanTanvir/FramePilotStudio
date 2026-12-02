@@ -217,7 +217,7 @@ else:
     except Exception as exc:
         missing.append(f'Runtime manifest invalid: {exc}')
 
-notices_path = ROOT / 'THIRD_PARTY_NOTICES.md'
+notices_path = ROOT / 'docs' / 'legal' / 'THIRD_PARTY_NOTICES.md'
 progress('checking third-party notices')
 notices = notices_path.read_text(encoding='utf-8') if notices_path.is_file() else ''
 if (not notices or 'release audit status: blocked' in notices.lower()

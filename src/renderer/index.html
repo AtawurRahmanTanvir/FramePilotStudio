@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./styles/app.css" />
   <link rel="stylesheet" href="./styles/compact-ui.css" />
   <link rel="stylesheet" href="./motion-studio/motion-studio.css" />
+  <link rel="stylesheet" href="./paper-highlight/paper-highlight.css" />
 </head>
 <body>
 <div class="app-shell">
@@ -24,6 +25,7 @@
       <button class="nav-item" data-page="script-mapping"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/><path d="M4 7v14h12"/></svg></span><span>Script-to-Image</span></button>
       <button class="nav-item" data-page="audio"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 9v6M8 5v14M12 2v20M16 7v10M20 10v4"/></svg></span><span>Audio to CSV</span></button>
       <button class="nav-item" data-page="timeline"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4v16M4 7h16M4 12h12M4 17h8"/><circle cx="17" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></svg></span><span>Timeline Engine</span></button>
+      <button class="nav-item" data-page="paper-highlight"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/><path d="M8 18h8"/></svg></span><span>Paper Highlight</span><span class="nav-tag">NEW</span></button>
     </nav>
     <div class="sidebar-divider"></div>
     <div class="workspace-label">SUPPORT</div>
@@ -150,6 +152,31 @@
       </div></div>
     </section>
 
+    <section class="page" id="page-paper-highlight">
+      <div class="page-heading"><div><h1>Paper Highlight Studio</h1><p class="page-intro">Create a cinematic newspaper hook from a word or phrase. Render locally with the PaperAnimation engine.</p></div><span class="paper-highlight-tag" id="paper-highlight-engine-state">Checking renderer…</span></div>
+      <div class="paper-highlight-layout">
+        <section class="surface-panel paper-highlight-panel">
+          <div class="paper-highlight-kicker">Newspaper motion graphic</div>
+          <h2 class="paper-highlight-title">Create a highlighted-word sequence</h2>
+          <p class="paper-highlight-copy">23 printed and web-style pages flip past with your phrase highlighted in yellow and held near the centre. The original PaperAnimation look is preserved.</p>
+          <div class="paper-highlight-field"><label for="paper-highlight-keyword">Word or phrase to highlight</label><input class="paper-highlight-input" id="paper-highlight-keyword" type="text" maxlength="100" placeholder="e.g. TESLA, Elon Musk, Artificial Intelligence" autocomplete="off" /></div>
+          <div class="paper-highlight-field"><div class="paper-highlight-field-label">Output format</div><div class="paper-highlight-format-grid"><button class="paper-highlight-format" type="button" data-paper-format="both" aria-pressed="true"><strong>Both formats</strong><span>9:16 + 16:9</span></button><button class="paper-highlight-format" type="button" data-paper-format="vertical" aria-pressed="false"><strong>Vertical</strong><span>9:16 · Shorts / Reels</span></button><button class="paper-highlight-format" type="button" data-paper-format="horizontal" aria-pressed="false"><strong>Landscape</strong><span>16:9 · YouTube</span></button></div></div>
+          <label class="paper-highlight-switch"><input id="paper-highlight-sound" type="checkbox" checked /><span>Add mechanical projector sound effect</span></label>
+          <div class="paper-highlight-field"><div class="paper-highlight-field-label">Save location</div><div class="paper-highlight-output"><span class="paper-highlight-output-path" id="paper-highlight-output-path">Loading default output folder…</span><button class="paper-highlight-secondary" type="button" id="paper-highlight-output-folder">Change folder</button></div></div>
+          <div class="paper-highlight-actions"><button class="primary-button" type="button" id="paper-highlight-generate"><span>Generate Newspaper Animation</span><svg viewBox="0 0 20 20"><path d="M3 10h13M10 4l6 6-6 6"/></svg></button><button class="paper-highlight-secondary" type="button" id="paper-highlight-cancel" hidden>Cancel render</button></div>
+          <div class="paper-highlight-progress" id="paper-highlight-progress" hidden><div class="paper-highlight-progress-head"><strong id="paper-highlight-progress-label">Preparing…</strong><span id="paper-highlight-progress-number">0%</span></div><div class="paper-highlight-progress-track"><div class="paper-highlight-progress-fill" id="paper-highlight-progress-fill"></div></div></div>
+          <p class="paper-highlight-status" id="paper-highlight-status" role="status" aria-live="polite">Checking local renderer…</p>
+          <p class="paper-highlight-note" id="paper-highlight-first-run-note">First render may download the pinned Python rendering packages. The download is cached for later jobs.</p>
+        </section>
+        <section class="surface-panel paper-highlight-panel">
+          <div class="paper-highlight-kicker">Render output</div>
+          <div class="paper-highlight-result-head"><h2 class="paper-highlight-title" id="paper-highlight-results-title">Your videos will appear here</h2><button class="paper-highlight-secondary" id="paper-highlight-open-latest" type="button" hidden>Open folder</button></div>
+          <div class="paper-highlight-result-path" id="paper-highlight-results-folder"></div>
+          <div class="paper-highlight-results" id="paper-highlight-results"><div class="paper-highlight-preview-empty"><div><div class="preview-icon">▧</div><strong>Ready for your first render</strong><p>Enter a keyword, choose a format and generate.</p></div></div></div>
+          <p class="paper-highlight-note">The engine creates the 3-second sequence at 4K and 60 FPS. Each render is saved in a new timestamped folder so existing videos are never overwritten.</p>
+        </section>
+      </div>
+    </section>
     <section class="page" id="page-activity"><div class="page-heading"><div><h1>Activity & QA</h1><p class="page-intro">Processing messages, errors and validation results.</p></div><button class="outline-button" id="clear-log">Clear log</button></div><div class="surface-panel log-panel" id="activity-log"><div class="empty-activity"><div class="empty-icon">⌁</div><div><strong>No activity yet</strong><p>Processing messages and validation results appear here.</p></div></div></div></section>
 
     <section class="page" id="page-settings">
@@ -178,5 +205,6 @@
 <script src="./timeline-progress.js"></script>
 <script src="./app.js"></script>
 <script src="./motion-studio/motion-studio.js"></script>
+  <script src="./paper-highlight/paper-highlight.js"></script>
 </body>
 </html>
