@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "isolationStatus": "validated",
+  "filesystemScope": "project-only",
+  "networkAccess": false,
+  "jobObjectEnforced": true,
+  "limits": {
+    "maxProcesses": 32,
+    "maxMemoryMB": 4096,
+    "maxWallTimeSeconds": 3600
+  }
+}

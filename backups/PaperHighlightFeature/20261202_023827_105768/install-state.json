@@ -1,0 +1,89 @@
+{
+  "feature_version": "1.0.1",
+  "created_at": "2026-12-02T02:38:27",
+  "backup_dir": "E:\\FramePilot_Studio\\backups\\PaperHighlightFeature\\20261202_023827_105768",
+  "moved_docs": {
+    "ARCHITECTURE.md": "docs/project-reference/ARCHITECTURE.md",
+    "backend-crash-log.txt": "docs/diagnostics/backend-crash-log.txt",
+    "COPYRIGHT_NOTICE.md": "docs/legal/COPYRIGHT_NOTICE.md",
+    "FEATURE_INTEGRATION_REPORT.md": "docs/reports/FEATURE_INTEGRATION_REPORT.md",
+    "FramePilot_Analyze_Diagnostic.txt": "docs/diagnostics/FramePilot_Analyze_Diagnostic.txt",
+    "FRAMEPILOT_FULL_SOURCE_DUMP.txt": "docs/project-reference/FRAMEPILOT_FULL_SOURCE_DUMP.txt",
+    "FramePilot_Runtime_Info.txt": "docs/diagnostics/FramePilot_Runtime_Info.txt",
+    "FramePilot_Runtime_Info_Correct.txt": "docs/diagnostics/FramePilot_Runtime_Info_Correct.txt",
+    "Master_promt.txt": "docs/prompts/Master_promt.txt",
+    "MOTION_RENDERING_IMPLEMENTATION_REPORT.md": "docs/reports/MOTION_RENDERING_IMPLEMENTATION_REPORT.md",
+    "MOTION_SECURITY_AUDIT.md": "docs/security/MOTION_SECURITY_AUDIT.md",
+    "PRODUCTION_RELEASE_CHECKLIST.md": "docs/guides/PRODUCTION_RELEASE_CHECKLIST.md",
+    "PROPRIETARY_LICENSE.md": "docs/legal/PROPRIETARY_LICENSE.md",
+    "README_BN.md": "docs/guides/README_BN.md",
+    "RELEASE_TEST_REPORT.md": "docs/reports/RELEASE_TEST_REPORT.md",
+    "REPLACEMENT_GUIDE_BN.txt": "docs/guides/REPLACEMENT_GUIDE_BN.txt",
+    "SECURITY_ARCHITECTURE.md": "docs/security/SECURITY_ARCHITECTURE.md",
+    "SHA256SUMS.txt": "docs/project-reference/SHA256SUMS.txt",
+    "SOURCE_ATTRIBUTION.md": "docs/legal/SOURCE_ATTRIBUTION.md",
+    "THIRD_PARTY_NOTICES.md": "docs/legal/THIRD_PARTY_NOTICES.md"
+  },
+  "original_files": [
+    "src/main/main.js",
+    "src/preload/preload.js",
+    "src/renderer/index.html",
+    "src/renderer/app.js",
+    "tools/check_release_runtime.py",
+    "package.json",
+    "README.md"
+  ],
+  "created_files": [
+    {
+      "path": "src/main/paper-animation-service.js",
+      "sha256": "6f3b7ff95d8c2a0250ef1605778b4c84230fdc8e5a186ae7863c585ab8cb71b1"
+    },
+    {
+      "path": "src/renderer/paper-highlight/paper-highlight.js",
+      "sha256": "75936035dbac24b386ce8157004d7bfa11c4aedc1a0400dcff66cc25ff2f0b6d"
+    },
+    {
+      "path": "src/renderer/paper-highlight/paper-highlight.css",
+      "sha256": "2e91a670fc0fc3b2e151438939e5deb37795c7db7b98b2f64536a92b43c9ba3a"
+    },
+    {
+      "path": "docs/INDEX.md",
+      "sha256": "1976b0ea5d5dcce1257ebe839de11fa28ece335ecd1a5208cd6ed00f746ea998"
+    },
+    {
+      "path": "docs/legal/PAPERANIMATION_ATTRIBUTION_FRAMEPILOT.md",
+      "sha256": "5144059c39ef335972a99396afc93a7218d7fde4a13adccefb30881afca4176e"
+    }
+  ],
+  "moved_doc_hashes": {
+    "ARCHITECTURE.md": "68a08085162d14a3a37a9b5570ae7ec9bc4382f95667915058d228e771bdc4e6",
+    "backend-crash-log.txt": "51527997f867f763c82ee39cbb1576783a8e93a7b2674aaac47a9b69be07c377",
+    "COPYRIGHT_NOTICE.md": "677033768847f8b831cd9868881506d3708065b0bf5cbfbec5a9d247f0dbd437",
+    "FEATURE_INTEGRATION_REPORT.md": "3c1e1176a6b4e9be656a8f53c284f3025439bb18839732e96a253716e32d6b8e",
+    "FramePilot_Analyze_Diagnostic.txt": "e244ee4b1b5bf79152b2f967c5fddf141e5a909eafc3572b9485802dd9baf9e0",
+    "FRAMEPILOT_FULL_SOURCE_DUMP.txt": "d2f86907a6020df96ed1b6aa10b7177c0edbb9a81e3fe443e35e7241a646e160",
+    "FramePilot_Runtime_Info.txt": "a8debab799fda1c58dc336d8d108bd11542c82f2e1f9ca115513bb3750f71b11",
+    "FramePilot_Runtime_Info_Correct.txt": "fb72fb8dc9e03c5c73e024f086b0a2200c84f4ef3435a2243850d36631fbcb1b",
+    "Master_promt.txt": "05a3422a5e47f1243e3a04f734044adc9c853c93e054c09a4d5d856de58212e3",
+    "MOTION_RENDERING_IMPLEMENTATION_REPORT.md": "c15c9c7518a2fe3c212baa4ff4835e90867df800a58f4a494f06ead478cdafa1",
+    "MOTION_SECURITY_AUDIT.md": "07167a3e9ea6a4a692f6a74c13959bd7f283bc48836fee58ebf91bf781ce8fa5",
+    "PRODUCTION_RELEASE_CHECKLIST.md": "957965d5de3d88ce033ca13de5e05d854601eaa3859fed9ffad26116910a6faa",
+    "PROPRIETARY_LICENSE.md": "33bae4e86064ae1e960f297c963f4b6a404a3cf0e0946a2eeead5569857d8a47",
+    "README_BN.md": "db2769fb28cd63cfd87784a103497dda3da21f2907a591fde342add074c240d3",
+    "RELEASE_TEST_REPORT.md": "4d40bfdafd3d54ae82bdad83014d5d7eacbf04198e6431c3f158bd492511d644",
+    "REPLACEMENT_GUIDE_BN.txt": "973415e4b2f3385b2beb44aaebe422601e0408f60cc9201688e8967052513c22",
+    "SECURITY_ARCHITECTURE.md": "aa969d7eb6a8af51fe713f566b370e9738cf74f8339fc2bf321f3c0f0345d9c5",
+    "SHA256SUMS.txt": "b68497f66782da11e4cf09abb741f34118e7a24430a27651831779930d860554",
+    "SOURCE_ATTRIBUTION.md": "7ba09f509c7e46d68b8f7db132a23f31d256d2bc4938b6dc50aacd16435f9d8e",
+    "THIRD_PARTY_NOTICES.md": "4b5a97f9a9f0a973eef50aeb2f82122c9b277dad557237815e63c8af46fb8f09"
+  },
+  "installed_file_hashes": {
+    "src/main/main.js": "8b6f2ee636767c00a4ae03396f3af82578d9f1751d77ef83b10aa4dc17f18660",
+    "src/preload/preload.js": "832525067cbda2f44c2aa9e696eb0e76aef8d338d7f7bcc2cdec1c186b012f39",
+    "src/renderer/index.html": "0478503969dd0fe096b71558c0b9e4384706d1c5337de30429ad5824c4b844bd",
+    "src/renderer/app.js": "875c02100ff5790aa9567166582cb37c6f5bac7ff4f8ae783b6abff91d4234f7",
+    "tools/check_release_runtime.py": "4e1f6013c854333bb8f3b84173f6a78ef1841f796a1c102b525ad3b2989096b2",
+    "package.json": "1f2101268a605041bdc419cd04a55d9ee755fcccd3ef737a81f3f454ebe8af21",
+    "README.md": "1f00a81d96402e2ed19f2c6829daa3eb365242d970f8fc306def7c111ade74b0"
+  }
+}

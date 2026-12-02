@@ -1,0 +1,27 @@
+﻿FramePilot Studio one-click repair report
+Date: 2026-11-07 10:12:42
+Project: E:\FramePilot_Studio
+Backup: E:\FramePilot_Studio\backups\FP_OneClickRepair_20261107-101241
+Native command stderr is captured separately; warnings do not abort repair.
+
+PASS: node --check src\main\main.js
+PASS: node --check src\renderer\motion-studio\motion-studio.js
+PASS: Python backend compile check
+Audio runtime stderr/warnings captured (not treated as failure): E:\FramePilot_Studio\backups\FP_OneClickRepair_20261107-101241\audio-runtime-info.stderr.log
+WARNING: FFmpeg version 7: Could not find module 'E:\FramePilot_Studio\.build-runtime-venv\Lib\site-packages\torchcodec\libtorchcodec_core7.dll' (or one of its dependencies). Try using the full path with constructor syntax.
+WARNING: FFmpeg version 6: Could not find module 'E:\FramePilot_Studio\.build-runtime-venv\Lib\site-packages\torchcodec\libtorchcodec_core6.dll' (or one of its dependencies). Try using the full path with constructor syntax.
+WARNING: FFmpeg version 5: Could not find module 'E:\FramePilot_Studio\.build-runtime-venv\Lib\site-packages\torchcodec\libtorchcodec_core5.dll' (or one of its dependencies). Try using the full path with constructor syntax.
+WARNING: FFmpeg version 4: Could not find module 'E:\FramePilot_Studio\.build-runtime-venv\Lib\site-packages\torchcodec\libtorchcodec_core4.dll' (or one of its dependencies). Try using the full path with constructor syntax.
+WARNING: [end of libtorchcodec loading traceback].
+WARNING:   warnings.warn(
+WARNING: 2026-11-07 10:12:57 - whisperx.vads.pyannote - INFO - Performing voice activity detection using Pyannote...
+WARNING: Lightning automatically upgraded your loaded checkpoint from v1.5.4 to v2.6.6. To apply the upgrade to your files permanently, run `python -m lightning.pytorch.utilities.upgrade_checkpoint E:\FramePilot_Studio\runtime\models\vad\pytorch_model.bin`
+PASS: Audio Engine runtime-info reports READY.
+PASS: Core Python unittest suite
+FAIL: Motion Producer test suite (exit 1). Log: E:\FramePilot_Studio\backups\FP_OneClickRepair_20261107-101241\motion-security-tests.log
+
+IMPORTANT SECURITY STATUS:
+Motion imported-project rendering remains intentionally BLOCKED.
+Do not change worker-policy.json or its template to validated.
+Windows project-only filesystem isolation and outbound network denial still require implementation and independent adversarial testing.
+This repair pack does not claim a production-ready Remotion renderer.
