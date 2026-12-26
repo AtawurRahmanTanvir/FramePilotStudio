@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-02T03:15:23",
+  "files": [
+    {
+      "path": "src/renderer/index.html",
+      "sha256": "0478503969dd0fe096b71558c0b9e4384706d1c5337de30429ad5824c4b844bd"
+    },
+    {
+      "path": "src/renderer/paper-highlight/paper-highlight.js",
+      "sha256": "75936035dbac24b386ce8157004d7bfa11c4aedc1a0400dcff66cc25ff2f0b6d"
+    },
+    {
+      "path": "src/renderer/paper-highlight/paper-highlight.css",
+      "sha256": "2e91a670fc0fc3b2e151438939e5deb37795c7db7b98b2f64536a92b43c9ba3a"
+    }
+  ]
+}

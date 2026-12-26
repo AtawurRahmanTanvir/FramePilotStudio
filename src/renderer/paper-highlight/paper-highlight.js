@@ -1,119 +1,148 @@
-// FramePilot Studio — Paper Highlight workspace
+// FramePilot Studio — Paper Highlight simple workspace
+// Keeps the existing local PaperAnimation renderer and FramePilot IPC contract.
 (() => {
   'use strict';
+
   const $ = id => document.getElementById(id);
-  const state = { format: 'both', outputDirectory: '', running: false, result: null, unsubscribe: null };
+  const state = {
+    format: 'both',
+    outputDirectory: '',
+    running: false,
+    unsubscribe: null
+  };
 
   function setStatus(message, kind = '') {
     const node = $('paper-highlight-status');
     if (!node) return;
     node.textContent = message || '';
-    node.className = `paper-highlight-status${kind ? ` is-${kind}` : ''}`;
+    node.className = `ph-status-message${kind ? ` is-${kind}` : ''}`;
   }
 
   function setProgress(percent, message, visible = true) {
     const panel = $('paper-highlight-progress');
     if (!panel) return;
     panel.hidden = !visible;
-    $('paper-highlight-progress-fill').style.width = `${Math.max(0, Math.min(100, Number(percent) || 0))}%`;
-    $('paper-highlight-progress-number').textContent = `${Math.round(Math.max(0, Math.min(100, Number(percent) || 0)))}%`;
+    const safe = Math.max(0, Math.min(100, Number(percent) || 0));
+    $('paper-highlight-progress-fill').style.width = `${safe}%`;
+    $('paper-highlight-progress-number').textContent = `${Math.round(safe)}%`;
     $('paper-highlight-progress-label').textContent = message || 'Preparing…';
   }
 
   function setRunning(running) {
     state.running = running;
-    $('paper-highlight-generate').disabled = running;
+    ['paper-highlight-generate', 'paper-highlight-keyword', 'paper-highlight-output-folder', 'paper-highlight-sound', 'paper-highlight-format']
+      .forEach(id => {
+        const node = $(id);
+        if (node) node.disabled = running;
+      });
     $('paper-highlight-cancel').hidden = !running;
-    $('paper-highlight-keyword').disabled = running;
-    $('paper-highlight-output-folder').disabled = running;
-    $('paper-highlight-sound').disabled = running;
-    document.querySelectorAll('[data-paper-format]').forEach(button => { button.disabled = running; });
   }
 
   function formatBytes(value) {
-    if (!Number.isFinite(value)) return '';
-    if (value >= 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-    return `${Math.round(value / 1024)} KB`;
+    const bytes = Number(value);
+    if (!Number.isFinite(bytes)) return '';
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${bytes} B`;
   }
 
-  function makeResultCard(file, folder) {
-    const card = document.createElement('article');
-    card.className = 'paper-highlight-result';
-    const head = document.createElement('div');
-    head.className = 'paper-highlight-result-head';
-    const title = document.createElement('strong');
-    title.textContent = file.label;
+  function makeResultRow(file, folder) {
+    const row = document.createElement('div');
+    row.className = 'file-field ph-output-file';
+
+    const icon = document.createElement('div');
+    icon.className = 'file-field-icon csv-file';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>';
+
+    const copy = document.createElement('div');
+    copy.className = 'file-field-copy';
+    const name = document.createElement('strong');
+    name.textContent = file.label || file.name || 'Newspaper animation';
     const meta = document.createElement('span');
-    meta.textContent = `${file.width} × ${file.height} · 60 FPS · ${formatBytes(file.size)}`;
-    head.append(title, meta);
-
-    const video = document.createElement('video');
-    video.className = 'paper-highlight-video';
-    video.controls = true;
-    video.preload = 'metadata';
-    video.src = file.previewUrl;
-    video.playsInline = true;
-
-    const path = document.createElement('div');
-    path.className = 'paper-highlight-result-path';
-    path.textContent = file.path;
+    const dimensions = file.width && file.height ? `${file.width} × ${file.height}` : 'MP4 video';
+    const size = formatBytes(file.size);
+    meta.textContent = [dimensions, size].filter(Boolean).join(' · ');
+    const filePath = document.createElement('small');
+    filePath.textContent = file.path || '';
+    filePath.title = file.path || '';
+    copy.append(name, meta, filePath);
 
     const actions = document.createElement('div');
-    actions.className = 'paper-highlight-result-actions';
-    const open = document.createElement('button');
-    open.className = 'paper-highlight-secondary';
-    open.type = 'button';
-    open.textContent = 'Open output folder';
-    open.addEventListener('click', async () => {
-      try { await window.framepilot.paperAnimationOpenFolder(folder); }
-      catch (error) { setStatus(error.message, 'error'); }
+    actions.className = 'ph-file-actions';
+
+    const copyButton = document.createElement('button');
+    copyButton.type = 'button';
+    copyButton.className = 'outline-button';
+    copyButton.textContent = 'Copy path';
+    copyButton.addEventListener('click', async () => {
+      try {
+        await window.framepilot.copyPath(file.path);
+        setStatus('File path copied.', 'success');
+      } catch (error) {
+        setStatus(error.message || 'Could not copy the file path.', 'error');
+      }
     });
-    const copy = document.createElement('button');
-    copy.className = 'paper-highlight-secondary';
-    copy.type = 'button';
-    copy.textContent = 'Copy file path';
-    copy.addEventListener('click', async () => {
-      try { await window.framepilot.copyPath(file.path); setStatus('Output path copied to clipboard.', 'success'); }
-      catch (error) { setStatus(error.message, 'error'); }
+
+    const openButton = document.createElement('button');
+    openButton.type = 'button';
+    openButton.className = 'outline-button';
+    openButton.textContent = 'Open folder';
+    openButton.addEventListener('click', async () => {
+      try {
+        await window.framepilot.paperAnimationOpenFolder(folder);
+      } catch (error) {
+        setStatus(error.message || 'Could not open the output folder.', 'error');
+      }
     });
-    actions.append(open, copy);
-    card.append(head, video, path, actions);
-    return card;
+
+    actions.append(copyButton, openButton);
+    row.append(icon, copy, actions);
+    return row;
   }
 
   function showResult(result) {
-    state.result = result;
-    const results = $('paper-highlight-results');
-    results.replaceChildren();
+    const panel = $('paper-highlight-results-panel');
+    const list = $('paper-highlight-results');
+    list.replaceChildren();
+
     if (!result?.files?.length) {
-      results.innerHTML = '<div class="paper-highlight-preview-empty"><div><div class="preview-icon">▧</div><strong>No output files returned</strong><p>Check the Activity &amp; QA log.</p></div></div>';
+      $('paper-highlight-results-title').textContent = 'No output files were returned';
+      $('paper-highlight-results-folder').textContent = '';
+      $('paper-highlight-open-latest').hidden = true;
+      panel.hidden = false;
       return;
     }
-    result.files.forEach(file => results.append(makeResultCard(file, result.outputDirectory)));
+
+    result.files.forEach(file => list.append(makeResultRow(file, result.outputDirectory)));
     $('paper-highlight-results-title').textContent = `${result.files.length} video${result.files.length === 1 ? '' : 's'} ready`;
-    $('paper-highlight-results-folder').textContent = result.outputDirectory;
-    $('paper-highlight-results-folder').title = result.outputDirectory;
+    $('paper-highlight-results-folder').textContent = result.outputDirectory || state.outputDirectory;
+    $('paper-highlight-results-folder').title = result.outputDirectory || state.outputDirectory;
     $('paper-highlight-open-latest').hidden = false;
     $('paper-highlight-open-latest').onclick = async () => {
-      try { await window.framepilot.paperAnimationOpenFolder(result.outputDirectory); }
-      catch (error) { setStatus(error.message, 'error'); }
+      try {
+        await window.framepilot.paperAnimationOpenFolder(result.outputDirectory || state.outputDirectory);
+      } catch (error) {
+        setStatus(error.message || 'Could not open the output folder.', 'error');
+      }
     };
+    panel.hidden = false;
   }
 
   async function loadInfo() {
     try {
       const info = await window.framepilot.paperAnimationInfo();
-      if (!info.available) throw new Error(`PaperAnimation renderer files were not found: ${info.scriptPath}`);
-      if (!state.outputDirectory) state.outputDirectory = info.outputDirectory;
-      $('paper-highlight-output-path').textContent = state.outputDirectory;
+      if (!info.available) {
+        throw new Error(`PaperAnimation renderer files were not found: ${info.scriptPath || 'unknown path'}`);
+      }
+      if (!state.outputDirectory) state.outputDirectory = info.outputDirectory || '';
+      $('paper-highlight-output-path').textContent = state.outputDirectory || 'Default output folder';
       $('paper-highlight-output-path').title = state.outputDirectory;
-      $('paper-highlight-engine-state').textContent = `Renderer found · ${info.pythonLabel}`;
-      $('paper-highlight-first-run-note').textContent = info.firstRunNote;
-      setStatus('Ready. Enter a word or phrase to create a newspaper highlight hook.', 'success');
+      $('paper-highlight-generate').disabled = false;
+      setStatus(`Ready · ${info.pythonLabel || 'Local Python renderer'}.`, 'success');
     } catch (error) {
-      $('paper-highlight-engine-state').textContent = 'Renderer unavailable';
-      setStatus(error.message, 'error');
       $('paper-highlight-generate').disabled = true;
+      setStatus(error.message || 'PaperAnimation renderer is unavailable.', 'error');
     }
   }
 
@@ -124,63 +153,76 @@
       state.outputDirectory = selected;
       $('paper-highlight-output-path').textContent = selected;
       $('paper-highlight-output-path').title = selected;
-      setStatus('Output folder updated. New renders will be saved in a unique subfolder.', 'success');
-    } catch (error) { setStatus(error.message, 'error'); }
+      setStatus('Output folder updated.', 'success');
+    } catch (error) {
+      setStatus(error.message || 'Could not change the output folder.', 'error');
+    }
   }
 
   async function generate() {
     const phrase = $('paper-highlight-keyword').value.trim();
-    if (!phrase) { setStatus('Enter the word or phrase that should be highlighted.', 'error'); $('paper-highlight-keyword').focus(); return; }
-    if (phrase.length > 100) { setStatus('Use a phrase of 100 characters or fewer.', 'error'); return; }
+    if (!phrase) {
+      setStatus('Enter a word or phrase to highlight.', 'error');
+      $('paper-highlight-keyword').focus();
+      return;
+    }
+    if (phrase.length > 100) {
+      setStatus('Use 100 characters or fewer.', 'error');
+      return;
+    }
+
     setRunning(true);
-    $('paper-highlight-results').replaceChildren();
-    $('paper-highlight-results-title').textContent = 'Rendering…';
-    $('paper-highlight-open-latest').hidden = true;
-    setProgress(1, 'Starting local PaperAnimation renderer…', true);
-    setStatus('The renderer will create the selected format(s). The first run may install its local Python packages.');
+    $('paper-highlight-results-panel').hidden = true;
+    setProgress(1, 'Starting PaperAnimation…', true);
+    setStatus('Rendering locally…');
+
     try {
       const result = await window.framepilot.paperAnimationGenerate({
         phrase,
-        format: state.format,
+        format: $('paper-highlight-format').value,
         sound: $('paper-highlight-sound').checked,
         outputDirectory: state.outputDirectory
       });
       showResult(result);
-      setProgress(100, 'Rendering complete. Output verification passed.', true);
-      setStatus(`Created ${result.files.length} video${result.files.length === 1 ? '' : 's'} successfully.`, 'success');
+      setProgress(100, 'Render complete.', false);
+      setStatus(`Created ${result.files.length} video${result.files.length === 1 ? '' : 's'}.`, 'success');
     } catch (error) {
-      setProgress(0, 'Render did not complete.', true);
-      setStatus(error.message || 'Paper Highlight rendering failed. Open the Activity & QA log for details.', 'error');
-      $('paper-highlight-results-title').textContent = 'No completed output';
-    } finally { setRunning(false); }
+      setProgress(0, 'Render failed.', false);
+      setStatus(error.message || 'Paper Highlight rendering failed. Check Activity & QA for details.', 'error');
+    } finally {
+      setRunning(false);
+    }
   }
 
   async function cancel() {
     try {
       const stopped = await window.framepilot.paperAnimationCancel();
-      setStatus(stopped ? 'Cancellation requested…' : 'No active Paper Highlight render.', '');
-    } catch (error) { setStatus(error.message, 'error'); }
+      setStatus(stopped ? 'Cancellation requested…' : 'No active Paper Highlight render.');
+    } catch (error) {
+      setStatus(error.message || 'Could not cancel the render.', 'error');
+    }
   }
 
   function bind() {
     $('paper-highlight-generate')?.addEventListener('click', generate);
     $('paper-highlight-cancel')?.addEventListener('click', cancel);
     $('paper-highlight-output-folder')?.addEventListener('click', chooseOutput);
-    $('paper-highlight-keyword')?.addEventListener('keydown', event => { if (event.key === 'Enter' && !state.running) generate(); });
-    document.querySelectorAll('[data-paper-format]').forEach(button => {
-      button.addEventListener('click', () => {
-        state.format = button.dataset.paperFormat;
-        document.querySelectorAll('[data-paper-format]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      });
+    $('paper-highlight-format')?.addEventListener('change', event => {
+      state.format = event.target.value;
     });
+    $('paper-highlight-keyword')?.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !state.running) generate();
+    });
+
     state.unsubscribe = window.framepilot.onPaperAnimationEvent(event => {
-      if (event.type === 'started') setProgress(event.percent, event.message, true);
-      if (event.type === 'progress') setProgress(event.percent, event.message, true);
-      if (event.type === 'log' && event.message) setStatus(event.message.slice(-1200));
-      if (event.type === 'completed') setProgress(100, event.message, true);
-      if (event.type === 'cancelled') setStatus(event.message, 'error');
-      if (event.type === 'failed') setStatus(event.message, 'error');
+      if (event.type === 'started' || event.type === 'progress') {
+        setProgress(event.percent, event.message, true);
+      }
+      if (event.type === 'log' && event.message) setStatus(event.message.slice(-500));
+      if (event.type === 'failed') setStatus(event.message || 'Rendering failed.', 'error');
+      if (event.type === 'cancelled') setStatus(event.message || 'Render cancelled.', 'error');
     });
+
     loadInfo();
   }
 

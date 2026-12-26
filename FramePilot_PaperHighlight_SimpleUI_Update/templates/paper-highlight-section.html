@@ -1,0 +1,86 @@
+    <section class="page" id="page-paper-highlight">
+      <div class="page-heading">
+        <div>
+          <h1>Paper Highlight</h1>
+          <p class="page-intro">Create a newspaper highlight animation from a word or phrase.</p>
+        </div>
+      </div>
+
+      <div class="workflow-main paper-highlight-workspace">
+        <section class="surface-panel input-panel">
+          <div class="panel-heading">
+            <div><h3>Word or phrase</h3></div>
+            <span class="required-label">UP TO 100 CHARACTERS</span>
+          </div>
+          <label class="ph-input-label" for="paper-highlight-keyword">Text to highlight</label>
+          <input
+            class="ph-keyword-input"
+            id="paper-highlight-keyword"
+            type="text"
+            maxlength="100"
+            placeholder="e.g. TESLA"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </section>
+
+        <section class="surface-panel settings-panel">
+          <div class="panel-heading"><div><h3>Output settings</h3></div></div>
+          <div class="setting-row">
+            <div><strong>Video format</strong><span>Choose one or both formats.</span></div>
+            <select id="paper-highlight-format" aria-label="Video format">
+              <option value="both" selected>Both · 9:16 + 16:9</option>
+              <option value="vertical">Vertical · 9:16</option>
+              <option value="horizontal">Landscape · 16:9</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><strong>Mechanical sound effect</strong><span>Include projector and paper sound.</span></div>
+            <label class="switch" aria-label="Mechanical sound effect">
+              <input id="paper-highlight-sound" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+          <div class="setting-row ph-output-location-row">
+            <div class="ph-output-location-copy">
+              <strong>Save location</strong>
+              <span id="paper-highlight-output-path">Loading output folder…</span>
+            </div>
+            <button class="outline-button" type="button" id="paper-highlight-output-folder">Change folder</button>
+          </div>
+        </section>
+
+        <div class="surface-panel action-panel ph-action-panel">
+          <div>
+            <h3>Generate newspaper animation</h3>
+            <p id="paper-highlight-status" role="status" aria-live="polite">Checking local renderer…</p>
+          </div>
+          <button class="primary-button" type="button" id="paper-highlight-generate">
+            <span>Generate animation</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg>
+          </button>
+        </div>
+
+        <section class="surface-panel ph-progress-panel" id="paper-highlight-progress" hidden aria-live="polite">
+          <div class="ph-progress-heading">
+            <strong id="paper-highlight-progress-label">Preparing renderer…</strong>
+            <span id="paper-highlight-progress-number">0%</span>
+          </div>
+          <div class="ph-progress-track"><div id="paper-highlight-progress-fill"></div></div>
+          <button class="text-button ph-cancel-button" type="button" id="paper-highlight-cancel" hidden>Cancel render</button>
+        </section>
+
+        <section class="surface-panel output-result-panel ph-results-panel" id="paper-highlight-results-panel" hidden aria-live="polite">
+          <div class="output-result-top">
+            <span class="output-result-kicker">PAPER HIGHLIGHT</span>
+            <span class="output-result-ready"><i></i> FILES READY</span>
+          </div>
+          <h3 id="paper-highlight-results-title">Your animation is ready</h3>
+          <code class="output-result-path" id="paper-highlight-results-folder"></code>
+          <div class="ph-output-files" id="paper-highlight-results"></div>
+          <div class="output-result-actions">
+            <button class="primary-button small-primary" type="button" id="paper-highlight-open-latest">Open output folder</button>
+          </div>
+        </section>
+      </div>
+    </section>

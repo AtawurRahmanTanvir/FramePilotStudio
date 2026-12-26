@@ -1,0 +1,113 @@
+/* Paper Highlight — intentionally follows FramePilot's native workflow-page system. */
+.paper-highlight-workspace {
+  width: 100%;
+  max-width: 1040px;
+  gap: 14px;
+}
+
+.ph-input-label {
+  display: block;
+  margin: 12px 0 8px;
+  color: #c9c0b2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ph-keyword-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #484137;
+  border-radius: 6px;
+  background: #1a1917;
+  color: #f0e7d7;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.ph-keyword-input::placeholder { color: #756e62; }
+.ph-keyword-input:focus {
+  border-color: #ad8647;
+  box-shadow: 0 0 0 3px #b88d451c;
+}
+.ph-keyword-input:disabled { opacity: .65; }
+
+.ph-output-location-row { align-items: center; }
+.ph-output-location-copy { display: grid; gap: 5px; min-width: 0; flex: 1; }
+.ph-output-location-copy span {
+  max-width: 690px;
+  overflow: hidden;
+  color: #aaa091;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ph-action-panel { margin-top: 0; }
+.ph-action-panel .primary-button { min-width: 205px; justify-content: space-between; }
+.ph-status-message {
+  max-width: 650px;
+  margin: 6px 0 0;
+  color: #8f887c;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ph-status-message.is-success { color: #b8c99d; }
+.ph-status-message.is-error { color: #e19a9e; }
+
+.ph-progress-panel {
+  display: grid;
+  gap: 11px;
+  padding: 17px 20px;
+  border-color: #59452b;
+  background: linear-gradient(135deg, #181613, #101011);
+}
+.ph-progress-panel[hidden], .ph-results-panel[hidden] { display: none !important; }
+.ph-progress-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.ph-progress-heading strong { color: #d9c69f; font-size: 13px; font-weight: 650; }
+.ph-progress-heading span { color: #e5c781; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ph-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid #55442e;
+  border-radius: 9px;
+  background: #26221b;
+}
+.ph-progress-track > div {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9e6d2f, #dbb461, #f9e0a1);
+  box-shadow: 0 0 12px #d9b16140;
+  transition: width .25s ease;
+}
+.ph-cancel-button { justify-self: start; color: #d99b9e; }
+.ph-cancel-button[hidden] { display: none !important; }
+
+.ph-results-panel { gap: 12px; }
+.ph-output-files { display: grid; gap: 0; }
+.ph-output-file { min-width: 0; gap: 12px; }
+.ph-output-file .file-field-copy small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph-file-actions { display: flex; align-items: center; gap: 7px; }
+.ph-file-actions .outline-button { min-height: 36px; height: auto; padding: 7px 11px; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .ph-output-location-row { align-items: stretch; }
+  .ph-output-location-copy span { max-width: 100%; }
+  .ph-action-panel .primary-button { width: 100%; }
+  .ph-output-file { align-items: flex-start; flex-wrap: wrap; }
+  .ph-file-actions { width: 100%; margin-left: 51px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-keyword-input, .ph-progress-track > div { transition: none !important; }
+}
